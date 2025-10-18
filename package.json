@@ -53,6 +53,7 @@
     "@typescript-eslint/eslint-plugin": "^7.12.0",
     "@typescript-eslint/parser": "^7.12.0",
     "codemirror": "^5.65.16",
+    "concurrently": "^9.2.1",
     "esbuild": "^0.21.4",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^9.1.0",
@@ -69,6 +70,15 @@
   "scripts": {
     "test": "esbuild --log-level=warning --bundle --platform=node --target=node18 --packages=external --sourcemap=inline --outdir=test test/*.ts && node --test --enable-source-maps test/*.js && rm test/*.js",
     "lint": "esbuild build/lint.ts --bundle --platform=node --target=node16 --packages=external | node",
-    "build": "esbuild build/build.ts --bundle --platform=node --target=node12 --packages=external | node"
+    "build": "esbuild build/build.ts --bundle --platform=node --target=node12 --packages=external | node",
+    "start": "npm run start-all",
+    "start-all": "concurrently \"npm run start-ui\" \"npm run start-cwmp\" \"npm run start-nbi\" \"npm run start-fs\"",
+    "start-ui": "./dist/bin/genieacs-ui --ui-jwt-secret mysecretkey",
+    "start-cwmp": "./dist/bin/genieacs-cwmp",
+    "start-nbi": "./dist/bin/genieacs-nbi",
+    "start-fs": "./dist/bin/genieacs-fs",
+    "stop": "pkill -f genieacs || true",
+    "restart": "npm run stop && sleep 2 && npm run start-all",
+    "demo": "echo '🚀 Starting GenieACS Demo Server...' && npm run stop && sleep 1 && npm run start-all && echo '✅ GenieACS is ready! Access at: http://localhost:3000'"
   }
 }

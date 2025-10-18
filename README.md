@@ -1,76 +1,283 @@
-# GenieACS
+# GenieACS - TR-069 Auto Configuration Server
 
-GenieACS is a high performance Auto Configuration Server (ACS) for remote
-management of TR-069 enabled devices. It utilizes a declarative and fault
-tolerant configuration engine for automating complex provisioning scenarios at
-scale. It's battle-tested to handle hundreds of thousands and potentially
-millions of concurrent devices.
+GenieACS is a high-performance Auto Configuration Server (ACS) for remote management of TR-069 enabled devices. It provides a declarative and fault-tolerant configuration engine for automating complex provisioning scenarios at scale, capable of handling hundreds of thousands to millions of concurrent devices.
 
-## Quick Start
+## 🚀 Quick Start for Beginners
 
-Install [Node.js](http://nodejs.org/) and [MongoDB](http://www.mongodb.org/).
-Refer to their corresponding documentation for installation instructions. The
-supported versions are:
+### Prerequisites
 
-- Node.js: 12.3+
-- MongoDB: 3.6+
+Before you begin, ensure you have the following installed:
 
-Install GenieACS from NPM:
+1. **Node.js** (version 18+ recommended)
+   - **macOS**: `brew install node`
+   - **Ubuntu/Debian**: 
+     ```bash
+     curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+     sudo apt-get install -y nodejs
+     ```
+   - **CentOS/RHEL/Fedora**: 
+     ```bash
+     sudo dnf install nodejs npm
+     # or for older versions: sudo yum install nodejs npm
+     ```
+   - **Arch Linux**: `sudo pacman -S nodejs npm`
+   - **Windows**: Download from [nodejs.org](https://nodejs.org/)
 
-    sudo npm install -g genieacs
+2. **MongoDB** (version 4.4+)
+   - **macOS**: `brew install mongodb-community`
+   - **Ubuntu/Debian**: 
+     ```bash
+     wget -qO - https://www.mongodb.org/static/pgp/server-6.0.asc | sudo apt-key add -
+     echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list
+     sudo apt-get update
+     sudo apt-get install -y mongodb-org
+     sudo systemctl start mongod
+     sudo systemctl enable mongod
+     ```
+   - **CentOS/RHEL/Fedora**: 
+     ```bash
+     sudo dnf install mongodb-org
+     # or: sudo yum install mongodb-org
+     sudo systemctl start mongod
+     sudo systemctl enable mongod
+     ```
+   - **Arch Linux**: `sudo pacman -S mongodb`
+   - **Windows**: Download from [mongodb.com](https://www.mongodb.com/try/download/community)
 
-To build from source instead, clone this repo or download the source archive
-then _cd_ into the source directory then run:
+3. **Git** (to clone this repository)
+   - Most systems have this pre-installed
+   - If not: [git-scm.com](https://git-scm.com/downloads)
 
-    npm install
-    npm run build
+### 📦 Installation
 
-Finally, run the following services (found under `./dist/bin/` if building from
-source):
+1. **Clone this repository:**
+   ```bash
+   git clone https://github.com/abhiramjalumuri/geneiacs.git
+   cd geneiacs
+   ```
 
-### genieacs-cwmp
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-This is the service that the CPEs will communicate with. It listens on port 7547
-by default. Configure the ACS URL in your devices accordingly.
+3. **Build GenieACS:**
+   ```bash
+   npm run build
+   ```
 
-You may optionally use [genieacs-sim](https://github.com/genieacs/genieacs-sim)
-as a dummy TR-069 simulator if you don't have a CPE at hand.
+### 🎯 Running GenieACS (3 Easy Ways)
 
-### genieacs-nbi
+#### Method 1: One-Command Demo (Recommended for Testing)
+```bash
+# Start all services with status display
+./demo.sh start
 
-This is the northbound interface module. It exposes a REST API on port 7557 by
-default. This one is only required if you have an external system integrating
-with GenieACS using this API.
+# Check service status
+./demo.sh status
 
-### genieacs-fs
+# Stop all services
+./demo.sh stop
 
-This is the file server from which the CPEs will download firmware images and
-such. It listens on port 7567 by default.
+# Restart all services
+./demo.sh restart
+```
 
-### genieacs-ui
+#### Method 2: Using npm Scripts
+```bash
+# Start all services
+npm run demo
 
-This serves the web based user interface. It listens on port 3000 by default.
-You must pass _--ui-jwt-secret_ argument to supply the secret key used for
-signing browser cookies:
+# Stop all services  
+npm run stop
 
-    genieacs-ui --ui-jwt-secret secret
+# Restart all services
+npm run restart
+```
 
-The UI has plenty of configuration options. When you open GenieACS's UI in a
-browser you'll be greeted with a database initialization wizard to help you
-populate some initial configuration.
+#### Method 3: Manual Service Control
+```bash
+# Stop any running services first
+pkill -f genieacs
 
-Visit [docs.genieacs.com](https://docs.genieacs.com) for more documentation and
-a complete installation guide for production deployments.
+# Start each service individually
+./dist/bin/genieacs-ui --ui-jwt-secret mysecretkey &
+./dist/bin/genieacs-cwmp &
+./dist/bin/genieacs-nbi &
+./dist/bin/genieacs-fs &
+```
 
-## Support
+### 🌐 Access GenieACS
 
-The [forum](https://forum.genieacs.com) is a good place to get guidance and help
-from the community. Head on over and join the conversation!
+Once started, GenieACS will be available at:
 
-For commercial support options, please visit
-[genieacs.com](https://genieacs.com/support/).
+- **🖥️ Web Interface**: http://localhost:3000
+- **📡 TR-069 CWMP**: http://localhost:7547 (for devices)
+- **🔌 NBI API**: http://localhost:7557 (REST API)
+- **📁 File Server**: http://localhost:7567 (firmware/files)
 
-## License
+### 📋 Service Details
 
-Copyright 2013-2021 GenieACS Inc. GenieACS is released under the
-[AGPLv3 license terms](https://raw.githubusercontent.com/genieacs/genieacs/master/LICENSE).
+| Service | Port | Purpose | Required |
+|---------|------|---------|----------|
+| **genieacs-ui** | 3000 | Web-based management interface | ✅ Yes |
+| **genieacs-cwmp** | 7547 | TR-069 device communication | ✅ Yes |
+| **genieacs-nbi** | 7557 | REST API for external integration | ⚡ Optional |
+| **genieacs-fs** | 7567 | File server for firmware/configs | ⚡ Optional |
+
+### 🔧 Connecting TR-069 Devices
+
+To connect your TR-069 devices (routers, modems, etc.) to GenieACS:
+
+1. **Find your GenieACS server IP:**
+   ```bash
+   # Get your local IP
+   ifconfig | grep "inet " | grep -v 127.0.0.1
+   ```
+
+2. **Configure device ACS URL:**
+   - In your device's TR-069 settings, set ACS URL to: `http://YOUR_IP:7547`
+   - Example: `http://192.168.1.100:7547`
+
+3. **Set authentication (if required):**
+   - Username: `admin` (or as configured)
+   - Password: `admin` (or as configured)
+
+### 📱 First Time Setup
+
+1. **Start GenieACS:**
+   ```bash
+   ./demo.sh start
+   ```
+
+2. **Open web interface:**
+   - Navigate to http://localhost:3000
+   - Complete the initial setup wizard
+   - Create admin user credentials
+
+3. **Connect a device:**
+   - Configure your TR-069 device to point to your GenieACS server
+   - Watch it appear in the GenieACS web interface
+
+### 🐛 Troubleshooting
+
+#### Services won't start
+```bash
+# Check if ports are already in use
+lsof -i :3000 -i :7547 -i :7557 -i :7567
+
+# Kill any conflicting processes
+pkill -f genieacs
+```
+
+#### MongoDB not running
+```bash
+# Start MongoDB (macOS with Homebrew)
+brew services start mongodb-community
+
+# Start MongoDB (Linux - systemd)
+sudo systemctl start mongod
+sudo systemctl enable mongod  # Enable auto-start on boot
+
+# Start MongoDB (Linux - older systems)
+sudo service mongod start
+
+# Check MongoDB status
+sudo systemctl status mongod
+```
+
+#### Permission errors
+```bash
+# Make demo script executable
+chmod +x demo.sh
+
+# Fix npm permissions (if needed)
+sudo chown -R $(whoami) ~/.npm
+```
+
+#### Node.js version issues
+```bash
+# Check Node.js version (should be 18+)
+node --version
+
+# Update Node.js if needed
+# macOS: brew upgrade node
+# Ubuntu/Debian: sudo apt update && sudo apt upgrade nodejs
+# CentOS/RHEL/Fedora: sudo dnf update nodejs npm
+# Arch Linux: sudo pacman -Syu nodejs npm
+```
+
+### 🔍 Monitoring Services
+
+Check if all services are running:
+```bash
+# Using demo script
+./demo.sh status
+
+# Manual check
+ps aux | grep genieacs
+lsof -i :3000 -i :7547 -i :7557 -i :7567
+```
+
+### 📊 Demo Use Cases
+
+1. **Device Management Demo:**
+   - Start GenieACS: `./demo.sh start`
+   - Connect a TR-069 device
+   - Show device parameters in web interface
+   - Perform GET/SET operations
+
+2. **Mass Device Provisioning:**
+   - Use genieacs-sim for multiple virtual devices
+   - Demonstrate bulk configuration changes
+
+3. **API Integration:**
+   - Use NBI API endpoints
+   - Show external system integration
+
+### 🏗️ Development
+
+For development and customization:
+
+```bash
+# Watch mode (rebuilds on changes)
+npm run build -- --watch
+
+# Run tests
+npm test
+
+# Lint code
+npm run lint
+```
+
+### 🛠️ Advanced Configuration
+
+- **Environment Variables**: Set in your shell or `.env` file
+- **Database**: MongoDB connection settings
+- **Clustering**: Multi-process configuration
+- **SSL/TLS**: HTTPS setup for production
+
+Refer to [GenieACS Documentation](https://docs.genieacs.com) for detailed configuration options.
+
+### 📚 Additional Resources
+
+- **Official Documentation**: [docs.genieacs.com](https://docs.genieacs.com)
+- **Community Forum**: [forum.genieacs.com](https://forum.genieacs.com)
+- **TR-069 Simulator**: [genieacs-sim](https://github.com/genieacs/genieacs-sim)
+- **Commercial Support**: [genieacs.com/support](https://genieacs.com/support/)
+
+### 🤝 Contributing
+
+1. Fork this repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+### 📄 License
+
+Copyright 2013-2021 GenieACS Inc. GenieACS is released under the [AGPLv3 license terms](https://raw.githubusercontent.com/genieacs/genieacs/master/LICENSE).
+
+---
+
+**Need help?** Check the troubleshooting section above or visit our [community forum](https://forum.genieacs.com) for support!
